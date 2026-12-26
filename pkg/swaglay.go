@@ -23,10 +23,18 @@ func DisableOpenAPIGeneration() {
 	Api = nil
 }
 
-// SetupApi starts a fresh document with name as its OpenAPI info.title.
-func SetupApi(name string) {
+// WithRequestValidationTag replaces the default "binding" tag for JSON input
+// schemas. Pass an empty string to ignore validation tags.
+func WithRequestValidationTag(tag string) rest.APIOpts {
+	return func(api *rest.API) {
+		api.RequestValidationTag = tag
+	}
+}
+
+// SetupApi starts a fresh OpenAPI document and applies the supplied options.
+func SetupApi(name string, opts ...rest.APIOpts) {
 	generationDisabled = false
-	Api = rest.NewAPI(name)
+	Api = rest.NewAPI(name, opts...)
 
 	_, _, err := Api.RegisterModel(rest.ModelOf[dtos.NotFound](), rest.WithDescription("Resource not found"))
 	if err != nil {
